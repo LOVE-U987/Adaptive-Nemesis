@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
 
 import net.minecraft.server.level.ServerLevel;
@@ -162,7 +163,7 @@ public class AdaptiveFloatSystem {
         double newMultiplier = data.getCurrentMultiplier() + Config.KILL_STREAK_MULTIPLIER_INCREASE.get();
         data.setMultiplier(Math.min(newMultiplier, Config.FLOAT_MAX.get()));
         
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "玩家 {} 击杀敌人，浮动倍率提升至 {} (连杀: {})",
                 player.getName().getString(),
@@ -236,7 +237,7 @@ public class AdaptiveFloatSystem {
         double newMultiplier = data.getCurrentMultiplier() - Config.DEATH_STREAK_MULTIPLIER_DECREASE.get();
         data.setMultiplier(Math.max(newMultiplier, Config.FLOAT_MIN.get()));
         
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "玩家 {} 死亡，浮动倍率降低至 {}",
                 player.getName().getString(),
@@ -292,7 +293,7 @@ public class AdaptiveFloatSystem {
                     double newMultiplier = data.getCurrentMultiplier() - decayAmount;
                     data.setMultiplier(Math.max(newMultiplier, Config.FLOAT_MIN.get()));
 
-                    if (Config.ENABLE_DEBUG_LOG.get()) {
+                    if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                         AdaptiveNemesisMod.LOGGER.debug(
                             "玩家 {} 空闲衰减，浮动倍率降低至 {} (空闲时间: {}秒)",
                             entry.getKey(),
@@ -323,7 +324,7 @@ public class AdaptiveFloatSystem {
                 double newMultiplier = data.getCurrentMultiplier() - Config.EFFICIENCY_BASED_DECREASE.get();
                 data.setMultiplier(Math.max(newMultiplier, Config.FLOAT_MIN.get()));
                 
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "玩家 {} 战斗效率低下 ({}%)，浮动倍率降低至 {}",
                         entry.getKey(),
@@ -364,7 +365,7 @@ public class AdaptiveFloatSystem {
         if (inactiveTime > resetTimeMs) {
             data.resetMultiplier();
             
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "玩家 {} 长时间未战斗，浮动倍率已重置为 {}",
                     playerId,
@@ -398,7 +399,7 @@ public class AdaptiveFloatSystem {
         double newMultiplier = data.getCurrentMultiplier() - decreaseAmount;
         data.setMultiplier(Math.max(newMultiplier, Config.FLOAT_MIN.get()));
         
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "玩家 {} 入侵胜利，浮动倍率降低至 {}",
                 playerId,

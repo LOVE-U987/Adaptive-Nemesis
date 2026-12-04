@@ -1,6 +1,7 @@
 package com.adaptive_nemesis.adaptive_nemesismod.invasion;
 
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
 import com.adaptive_nemesis.adaptive_nemesismod.data.WorldStageDataConfig;
 import com.adaptive_nemesis.adaptive_nemesismod.data.WorldStageDataLoader;
@@ -171,7 +172,7 @@ public class InvasionSystem {
         }
         playerInvasionCooldowns.clear();
         playerInvasionCooldowns.putAll(progressSavedData.getCooldowns());
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 玩家进度已从 SavedData 读回内存");
         }
     }
@@ -193,7 +194,7 @@ public class InvasionSystem {
         for (UUID playerId : trackedPlayers) {
             writePlayerProgress(playerId);
         }
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 停服前已全量落盘玩家进度：{} 名玩家", trackedPlayers.size());
         }
     }
@@ -350,7 +351,7 @@ public class InvasionSystem {
         invasion.setWaveInfoText(Component.translatable("adaptive_nemesis.invasion.approaching").withStyle(ChatFormatting.WHITE));
         invasion.setWaveInfoVisible(true);
         triggerLightningEffect(invasion);
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵状态] {} -> STARTED (6.4秒)", invasion.getPlayerName());
         }
     }
@@ -376,7 +377,7 @@ public class InvasionSystem {
         if (elapsedTicks >= maxTicks) {
             invasion.setState(ActiveInvasion.Phase.State.UNDEAD_WON, 0);
             invasion.setWaveInfoText(Component.translatable("adaptive_nemesis.invasion.won").withStyle(ChatFormatting.DARK_RED));
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.debug("[入侵状态] {} 波次超时", invasion.getPlayerName());
             }
             return;
@@ -393,7 +394,7 @@ public class InvasionSystem {
                 "adaptive_nemesis.invasion.wave_cleared_broadcast", getRomanNumeral(invasion.currentWave)
             ).withStyle(ChatFormatting.GREEN));
 
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.debug("[入侵状态] {} 波次{}完成", invasion.getPlayerName(), invasion.currentWave);
             }
         }
@@ -416,7 +417,7 @@ public class InvasionSystem {
         invasion.setCompleted(true);
         invasion.setWaveInfoText(Component.translatable("adaptive_nemesis.invasion.defeated").withStyle(ChatFormatting.GREEN));
         concludeInvasion(invasion, true);
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵状态] {} 全部波次完成，胜利！", invasion.getPlayerName());
         }
     }
@@ -436,7 +437,7 @@ public class InvasionSystem {
         ).withStyle(ChatFormatting.DARK_RED));
 
         concludeInvasion(invasion, false);
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵状态] {} 超时失败", invasion.getPlayerName());
         }
     }
@@ -491,7 +492,7 @@ public class InvasionSystem {
             }
         }
         invasion.mobsLeft.clear();
-        if (cleared > 0 && Config.ENABLE_DEBUG_LOG.get()) {
+        if (cleared > 0 && com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 失败结算：已清理 {} 只存活入侵怪", cleared);
         }
     }
@@ -541,7 +542,7 @@ public class InvasionSystem {
             "adaptive_nemesis.invasion.wave_starting", getRomanNumeral(invasion.currentWave)
         ).withStyle(ChatFormatting.GOLD));
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] {} 第{}波准备中，方向={}，怪物数={}",
                 invasion.getPlayerName(), invasion.currentWave, invasion.direction, invasion.mobsLeft.size());
         }
@@ -633,7 +634,7 @@ public class InvasionSystem {
             "adaptive_nemesis.invasion.wave_arrived", getRomanNumeral(invasion.currentWave)
         ).withStyle(ChatFormatting.RED));
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] {} 第{}波开始战斗", invasion.getPlayerName(), invasion.currentWave);
         }
     }
@@ -659,7 +660,7 @@ public class InvasionSystem {
         Vec3 offset = invasion.buildSpawnOffset(getSpawnDistance(invasion));
         BlockPos spawnPos = findSpawnPos(level, center, offset);
         if (spawnPos == null) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.debug("[入侵] 找不到有效生成位置，跳过: {}", mobInfo.type);
             }
             return;
@@ -707,13 +708,13 @@ public class InvasionSystem {
         try {
             entity = mobInfo.type.create(level);
         } catch (Exception e) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.debug("[入侵] 创建实体失败 {}: {}", mobInfo.type, e.getMessage());
             }
             return null;
         }
         if (!(entity instanceof LivingEntity living)) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.debug("[入侵] 实体类型不是LivingEntity: {}", mobInfo.type);
             }
             return null;
@@ -788,7 +789,7 @@ public class InvasionSystem {
             invasion.setBossInfoText(Component.translatable("adaptive_nemesis.invasion.boss_name"));
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 生成怪物: {} 于 {} (方向={})", mobInfo.type, spawnPos, invasion.direction);
         }
     }
@@ -838,7 +839,7 @@ public class InvasionSystem {
         ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, lootTableId);
         LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(lootKey);
         if (lootTable == LootTable.EMPTY) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.warn("[入侵] 找不到装备战利品表: {}", lootTableId);
             }
             return;
@@ -864,7 +865,7 @@ public class InvasionSystem {
             }
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 从战利品表 {} 为 {} 生成了 {} 件装备", lootTableId, mob.getName().getString(), items.size());
         }
     }
@@ -1369,7 +1370,7 @@ public class InvasionSystem {
             KubeJSEventTrigger.InvasionStartResult result = applyKubeJsInvasionStart(
                 serverPlayer, type, waveCount, difficultyMultiplier);
             if (result == null) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                     AdaptiveNemesisMod.LOGGER.debug("[入侵] KubeJS 取消了玩家 {} 的入侵事件", player.getName().getString());
                 }
                 return false;
@@ -1439,7 +1440,7 @@ public class InvasionSystem {
             return false;
         }
         long remainingSeconds = (cooldownEndTime - System.currentTimeMillis()) / 1000;
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 玩家 {} 入侵冷却中，剩余{}秒",
                 serverPlayer.getName().getString(), remainingSeconds);
         }
@@ -1494,12 +1495,12 @@ public class InvasionSystem {
             long cooldownEndTime = System.currentTimeMillis() + (cooldownMinutes * 60 * 1000);
             playerInvasionCooldowns.put(serverPlayer.getUUID(), cooldownEndTime);
             syncPlayerProgress(serverPlayer.getUUID());
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.debug("[入侵] 玩家 {} 入侵冷却时间已设置：{}分钟", serverPlayer.getName().getString(), cooldownMinutes);
             }
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 玩家 {} 触发了入侵事件，共{}波", player.getName().getString(), waveCount);
         }
     }
@@ -1651,7 +1652,7 @@ public class InvasionSystem {
         if (progressSavedData != null) {
             progressSavedData.clearCooldown(playerId);
         }
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug("[入侵] 胜利：玩家={}, 冷却时间已清除", invasion.getPlayerName());
         }
     }
@@ -1743,7 +1744,7 @@ public class InvasionSystem {
             player.addEffect(new MobEffectInstance(effect));
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "[入侵] 已发放奖励给玩家 {}: 战利品表={}, 经验={}, 效果={}",
                 player.getName().getString(),
@@ -1905,7 +1906,7 @@ public class InvasionSystem {
 
         double finalMultiplier = Math.max(baseMultiplier, Math.max(1.0, strengthMultiplier));
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "[入侵动态难度] 平均玩家强度={}, 基础倍率={}, 最终倍率={}",
                 String.format("%.2f", avgStrength),
@@ -2007,7 +2008,7 @@ public class InvasionSystem {
                 enemy.getWeight()
             ));
         }
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "[入侵] 从数据包读取第 {} 波配置，敌人类型数={}",
                 waveNumber, configs.size()

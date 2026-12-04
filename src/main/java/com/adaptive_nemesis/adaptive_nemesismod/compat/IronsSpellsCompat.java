@@ -1,6 +1,7 @@
 package com.adaptive_nemesis.adaptive_nemesismod.compat;
 
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
 import com.adaptive_nemesis.adaptive_nemesismod.nemesis.NemesisSystem;
 import com.adaptive_nemesis.adaptive_nemesismod.util.SafeMath;
@@ -215,7 +216,7 @@ public class IronsSpellsCompat {
             double newPower = Math.max(originalPower, originalPower * powerCapped);
             safeSetAttribute(spellPowerAttr, newPower, originalPower);
 
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.COMPAT)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "怪物 {} 法术强度: {} -> {}",
                     mob.getName().getString(),
@@ -232,7 +233,7 @@ public class IronsSpellsCompat {
             double newMana = Math.max(originalMana, originalMana * powerCapped);
             safeSetAttribute(maxManaAttr, newMana, originalMana);
 
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.COMPAT)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "怪物 {} 法力值: {} -> {}",
                     mob.getName().getString(),
@@ -303,7 +304,7 @@ public class IronsSpellsCompat {
                 double newResist = Math.max(original, original * safeMult);
                 safeSetAttribute(resistAttr, newResist, original);
 
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.COMPAT)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "怪物 {} 法术抗性: {} -> {}",
                         mob.getName().getString(),

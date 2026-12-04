@@ -68,7 +68,8 @@ public class BossIdentificationService {
 
         // 3. 名称识别策略 - 配置已确保加载
         Set<String> bossKeywords = parseKeywords(Config.BOSS_IDENTIFICATION_KEYWORDS.get());
-        identifiers.add(new NameBasedBossIdentifier(bossKeywords));
+        Set<String> nameExclusions = parseKeywords(Config.BOSS_NAME_IDENTIFICATION_EXCLUSIONS.get());
+        identifiers.add(new NameBasedBossIdentifier(bossKeywords, nameExclusions));
 
         // 4. 血量阈值识别策略 - 配置已确保加载
         double healthThreshold = Config.BOSS_HEALTH_THRESHOLD.get();

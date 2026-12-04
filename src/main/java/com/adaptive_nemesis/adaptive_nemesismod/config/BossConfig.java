@@ -40,6 +40,7 @@ public class BossConfig {
     /**
      * Boss血量识别阈值
      */
+    public final ModConfigSpec.ConfigValue<String> BOSS_NAME_IDENTIFICATION_EXCLUSIONS;
     public final ModConfigSpec.DoubleValue BOSS_HEALTH_THRESHOLD;
 
     /**
@@ -71,6 +72,10 @@ public class BossConfig {
             .comment("Boss识别关键词列表（逗号分隔），用于通过实体名称识别模组Boss")
             .comment("Boss identification keywords (comma-separated) for identifying mod bosses by name")
             .define("bossIdentificationKeywords", "boss,dragon,wither,warden");
+        BOSS_NAME_IDENTIFICATION_EXCLUSIONS = builder
+            .comment("名称识别Boss排除列表（逗号分隔，支持实体注册ID或短名），命中的实体不因名称关键词被识别为Boss")
+            .comment("Entity IDs excluded from name-based boss identification (comma-separated, full ID or short name)")
+            .define("bossNameIdentificationExclusions", "");
         BOSS_HEALTH_THRESHOLD = builder
             .comment("Boss血量识别阈值，实体最大生命值超过此值将被识别为Boss（即使不含Boss关键词）")
             .comment("Boss health threshold - entities with max health above this value are identified as bosses")

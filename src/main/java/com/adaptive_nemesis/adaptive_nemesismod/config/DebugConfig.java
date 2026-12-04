@@ -33,6 +33,36 @@ public class DebugConfig {
     public final ModConfigSpec.ConfigValue<String> LOG_OUTPUT_LEVEL;
 
     /**
+     * 分类开关：缩放链路
+     */
+    public final ModConfigSpec.BooleanValue LOG_CATEGORY_SCALING;
+
+    /**
+     * 分类开关：血量复核
+     */
+    public final ModConfigSpec.BooleanValue LOG_CATEGORY_HEALTH_FIXER;
+
+    /**
+     * 分类开关：Boss 链路
+     */
+    public final ModConfigSpec.BooleanValue LOG_CATEGORY_BOSS;
+
+    /**
+     * 分类开关：入侵
+     */
+    public final ModConfigSpec.BooleanValue LOG_CATEGORY_INVASION;
+
+    /**
+     * 分类开关：模组兼容层
+     */
+    public final ModConfigSpec.BooleanValue LOG_CATEGORY_COMPAT;
+
+    /**
+     * 每类日志每秒最大输出条数（0 = 不限制）
+     */
+    public final ModConfigSpec.IntValue DEBUG_LOG_MAX_PER_SECOND;
+
+    /**
      * 构造调试日志配置
      *
      * @param builder 配置构建器，由 Config 聚合类统一传入
@@ -58,6 +88,32 @@ public class DebugConfig {
             .comment("日志输出级别: OFF(关闭), ERROR(错误), WARN(警告), INFO(信息), DEBUG(调试)")
             .comment("Log output level: OFF, ERROR, WARN, INFO, DEBUG")
             .define("logOutputLevel", "INFO");
+        builder.push("debugLogCategories");
+        LOG_CATEGORY_SCALING = builder
+            .comment("缩放链路日志（缩放入口/缩放结果/血量/伤害加成明细等）")
+            .comment("Scaling pipeline debug logs")
+            .define("logCategoryScaling", true);
+        LOG_CATEGORY_HEALTH_FIXER = builder
+            .comment("血量补满复核日志（[血量复核] 系列）")
+            .comment("Spawn health fixer debug logs")
+            .define("logCategoryHealthFixer", true);
+        LOG_CATEGORY_BOSS = builder
+            .comment("Boss 识别与增幅/限伤链路日志")
+            .comment("Boss identification and buff/cap debug logs")
+            .define("logCategoryBoss", true);
+        LOG_CATEGORY_INVASION = builder
+            .comment("入侵系统调试日志")
+            .comment("Invasion system debug logs")
+            .define("logCategoryInvasion", true);
+        LOG_CATEGORY_COMPAT = builder
+            .comment("模组兼容层调试日志（Epic Fight / Iron's Spells 等）")
+            .comment("Mod compat layer debug logs")
+            .define("logCategoryCompat", true);
+        builder.pop();
+        DEBUG_LOG_MAX_PER_SECOND = builder
+            .comment("每类调试日志每秒最大输出条数（0 = 不限制），超限静默丢弃防刷屏")
+            .comment("Max debug log lines per category per second (0 = unlimited)")
+            .defineInRange("debugLogMaxPerSecond", 30, 0, 10000);
         builder.pop();
     }
 }

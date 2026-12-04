@@ -1,0 +1,13 @@
+{
+  "melee_resistance_cap": 0.2,
+  "ranged_resistance_cap": 0.2,
+  "magic_resistance_cap": 0.2,
+  "attack_bonus_cap": 0.15,
+  "speed_bonus_cap": 0.1,
+  "health_bonus_cap": 0.3,
+  "kills_per_level": 5,
+  "deaths_per_level": 3,
+  "max_level": 20,
+  "suffix_epic_threshold": 0.4,
+  "suffix_legendary_threshold": 0.8
+}

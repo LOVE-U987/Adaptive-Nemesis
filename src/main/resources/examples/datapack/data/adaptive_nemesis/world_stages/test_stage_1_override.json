@@ -1,0 +1,10 @@
+{
+  "stage": 1,
+  "multiplier": 1.2,
+  "max_health_multiplier": 2.5,
+  "max_damage_multiplier": 2.0,
+  "max_armor_multiplier": 1.5,
+  "float_min": 0.95,
+  "float_max": 1.05,
+  "invasion_max_waves": 3
+}

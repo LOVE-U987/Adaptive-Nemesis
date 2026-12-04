@@ -12,6 +12,7 @@ import com.adaptive_nemesis.adaptive_nemesismod.enemy.DifficultyTracker;
 import com.adaptive_nemesis.adaptive_nemesismod.memory.NemesisDataLoader;
 import com.adaptive_nemesis.adaptive_nemesismod.enemy.EntityFilterHelper;
 import com.adaptive_nemesis.adaptive_nemesismod.enemy.EnemyScalingHandler;
+import com.adaptive_nemesis.adaptive_nemesismod.enemy.SpawnHealthFixer;
 import com.adaptive_nemesis.adaptive_nemesismod.enemy.WorldStageManager;
 import com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoader;
 import com.adaptive_nemesis.adaptive_nemesismod.nemesis.NemesisLootDataLoader;
@@ -249,6 +250,10 @@ public class ModEventHandler {
         if (Config.ENABLE_WATCHDOG.get()) {
             WatchdogService.getInstance().updateServerTick();
         }
+
+        // 生成期血量补满复核（多难度模组共存加固）：
+        // 处理到期的血量快照复核与最大值增长顺延
+        SpawnHealthFixer.getInstance().onServerTick();
 
         // 每1200 tick（60秒）自动保存一次世界阶段数据（F-06：经 overworld SavedData）
         if (serverTickCount % 1200 == 0) {

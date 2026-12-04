@@ -1,6 +1,7 @@
 package com.adaptive_nemesis.adaptive_nemesismod.compat;
 
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
 import com.adaptive_nemesis.adaptive_nemesismod.util.SafeMath;
 
@@ -258,7 +259,7 @@ public class EpicFightCompat {
      * @param updated 变更后的目标值
      */
     private static void logAttributeChange(Mob mob, String attrName, double original, double updated) {
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.COMPAT)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "怪物 {} {}: {} -> {}",
                 mob.getName().getString(),

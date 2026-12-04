@@ -36,17 +36,40 @@ public class NameBasedBossIdentifier implements BossIdentifier {
      * 例如：
      * - minecraft:wither_skeleton → 包含 "wither"，但只是普通怪物
      */
-    private static final Set<String> EXCLUDED_ENTITY_IDS = Collections.unmodifiableSet(new HashSet<>(Set.of(
+    private static final Set<String> DEFAULT_EXCLUDED_ENTITY_IDS = Collections.unmodifiableSet(new HashSet<>(Set.of(
         "minecraft:wither_skeleton"
     )));
 
     /**
+     * 用户可配置的排除列表（多难度模组加固，BUG-20261129）
+     *
+     * 配置键 bossNameIdentificationExclusions，逗号分隔实体注册 ID 或短名。
+     * 背景：默认关键词含 dragon/boss 等通用词，会误判第三方模组的
+     * 非Boss实体（如宠物机器人）为 Boss 并施加 5x 血量/3x 伤害增幅，
+     * 用户可把误判实体加进排除列表即时止血。
+     */
+    private final Set<String> configExcludedEntityIds;
+
+    /**
      * 创建基于名称的Boss识别策略
-     * 
+     *
      * @param bossKeywords Boss识别关键词集合，用于匹配实体名称
      */
     public NameBasedBossIdentifier(Set<String> bossKeywords) {
+        this(bossKeywords, Set.of());
+    }
+
+    /**
+     * 创建基于名称的Boss识别策略（带用户配置排除列表）
+     *
+     * @param bossKeywords Boss识别关键词集合，用于匹配实体名称
+     * @param configExclusions 用户配置的排除实体 ID 集合，可为空
+     */
+    public NameBasedBossIdentifier(Set<String> bossKeywords, Set<String> configExclusions) {
         this.bossKeywords = new HashSet<>(bossKeywords);
+        this.configExcludedEntityIds = configExclusions == null
+            ? Set.of()
+            : Set.copyOf(configExclusions);
     }
 
     @Override
@@ -81,7 +104,15 @@ public class NameBasedBossIdentifier implements BossIdentifier {
         if (key == null) {
             return false;
         }
-        return EXCLUDED_ENTITY_IDS.contains(key.toString());
+        // 内置默认排除 + 用户配置排除（支持完整注册 ID 与短名，语义同限伤排除列表）
+        if (DEFAULT_EXCLUDED_ENTITY_IDS.contains(key.toString())) {
+            return true;
+        }
+        if (configExcludedEntityIds.isEmpty()) {
+            return false;
+        }
+        return configExcludedEntityIds.contains(key.toString())
+            || configExcludedEntityIds.contains(key.getPath());
     }
 
     /**

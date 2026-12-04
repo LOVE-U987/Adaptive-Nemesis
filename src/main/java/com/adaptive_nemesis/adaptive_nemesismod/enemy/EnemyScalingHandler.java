@@ -9,6 +9,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
 import com.adaptive_nemesis.adaptive_nemesismod.compat.L2HostilityCompat;
 import com.adaptive_nemesis.adaptive_nemesismod.compat.ModCompatManager;
@@ -100,11 +101,6 @@ public class EnemyScalingHandler {
     private static final String ORIGINAL_TOUGHNESS_TAG = ORIGINAL_PREFIX + "toughness";
     private static final String ORIGINAL_SPEED_TAG = ORIGINAL_PREFIX + "speed";
     private static final String ORIGINAL_ATTACK_SPEED_TAG = ORIGINAL_PREFIX + "attack_speed";
-
-    /**
-     * 血量修复调度标记 - 防止重复调度延迟setHealth
-     */
-    private static final String HEALTH_FIX_SCHEDULED_TAG = "an_health_fix_scheduled";
 
     /**
      * 总倍率上限 - 防止属性爆炸
@@ -264,7 +260,7 @@ public class EnemyScalingHandler {
     private boolean shouldSkipScaling(Mob mob) {
         // 检查黑名单 - 被ban的实体跳过所有自适应缩放
         if (EntityFilterHelper.getInstance().isBlocked(mob)) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "实体 {} 在黑名单中，跳过自适应缩放",
                     mob.getType().getDescriptionId()
@@ -276,7 +272,7 @@ public class EnemyScalingHandler {
         // 检查缩放超时标记 - 此前缩放中可能触发了区块加载死锁
         //（如 Cataclysm 炽燃遗魂在低版本中会导致服务端 getChunk 死锁）
         if (mob.getPersistentData().getBoolean(SCALE_TIMEOUT_TAG)) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "实体 {} 有缩放超时标记，跳过缩放处理（防止死锁）",
                     mob.getType().getDescriptionId()
@@ -315,7 +311,7 @@ public class EnemyScalingHandler {
      */
     private boolean hasScalingMarkers(Mob mob) {
         // === 灵魂石调试日志：打印每次检测的详细数值 ===
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             logSoulstoneDetection(mob);
         }
 
@@ -326,7 +322,7 @@ public class EnemyScalingHandler {
 
         // 检测链路 2: LUCK属性标记（灵魂石路径 — 属性值穿越了NBT清除）
         if (hasScaledMarker(mob)) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "敌人 {} 命中LUCK属性标记（灵魂石场景），跳过重复缩放",
                     mob.getName().getString()
@@ -376,7 +372,7 @@ public class EnemyScalingHandler {
      * @param mob 目标生物
      */
     private void applyScalingWithWatchdog(Mob mob) {
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             // 记录实体模组来源（用于排查第三方模组兼容性问题，如 Cataclysm）
             ResourceLocation entityId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
             String modNamespace = entityId != null ? entityId.getNamespace() : "unknown";
@@ -406,7 +402,7 @@ public class EnemyScalingHandler {
 
         applyScaling(mob);
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "[缩放完成] 实体={}, 缩放结束",
                 mob.getName().getString()
@@ -428,7 +424,7 @@ public class EnemyScalingHandler {
             e.getClass().getSimpleName(),
             e.getMessage()
         );
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.error("业务异常堆栈:", e);
         }
     }
@@ -463,7 +459,7 @@ public class EnemyScalingHandler {
             return;
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             ResourceLocation dimId = mob.level().dimension().location();
             AdaptiveNemesisMod.LOGGER.debug(
                 "[applyScaling] 开始处理实体={}, 类型={}, 维度={}, 位置=[{}, {}, {}]",
@@ -499,7 +495,7 @@ public class EnemyScalingHandler {
         // 标记为已强化
         markScaled(mob, multiplier);
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "敌人 {} 已强化: 倍率={}, 玩家强度={}",
                 mob.getName().getString(),
@@ -517,7 +513,7 @@ public class EnemyScalingHandler {
      * @param mob 目标生物
      */
     private void markScalingCancelled(Mob mob) {
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "敌人 {} 的强化被 KubeJS 事件取消",
                 mob.getName().getString()
@@ -526,6 +522,10 @@ public class EnemyScalingHandler {
         mob.getPersistentData().putBoolean(SCALED_TAG, true);
         mob.getPersistentData().putDouble(SCALE_MULTIPLIER_TAG, 1.0);
         applyScaledMarker(mob);
+
+        // KubeJS 脚本可能在取消前修改了实体血量属性，
+        // 同样登记生成期血量补满复核兑底
+        SpawnHealthFixer.getInstance().schedule(mob);
     }
 
     /**
@@ -679,7 +679,7 @@ public class EnemyScalingHandler {
         List<ServerPlayer> nearbyPlayers = getNearbyPlayersFromIndex(serverLevel, pos, range);
         long scanElapsedUs = (System.nanoTime() - scanStart) / 1000;
 
-        if (nearbyPlayers.isEmpty() && Config.ENABLE_DEBUG_LOG.get() && scanElapsedUs > 1000) {
+        if (nearbyPlayers.isEmpty() && com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING) && scanElapsedUs > 1000) {
             // 扫描耗时 > 1ms 时才记录，避免刷屏
             AdaptiveNemesisMod.LOGGER.debug(
                 "[Player扫描] 实体={}, 范围={}格, 耗时={}微秒, 附近无玩家",
@@ -720,7 +720,7 @@ public class EnemyScalingHandler {
 
         double avgStrength = validPlayers > 0 ? totalStrength / validPlayers : 0.0;
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "[Player扫描] 实体={}, 附近玩家={}人, 有效玩家={}人, 平均强度={}",
                 mob.getName().getString(),
@@ -873,7 +873,7 @@ public class EnemyScalingHandler {
         double cappedMultiplier,
         double finalMultiplier
     ) {
-        if (!Config.ENABLE_DEBUG_LOG.get()) {
+        if (!com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             return;
         }
         AdaptiveNemesisMod.LOGGER.debug(
@@ -945,7 +945,7 @@ public class EnemyScalingHandler {
      * @param multiplier 强化倍率
      */
     private void logScalingEntry(Mob mob, double multiplier) {
-        if (!Config.ENABLE_DEBUG_LOG.get()) {
+        if (!com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             return;
         }
         CompoundTag data = mob.getPersistentData();
@@ -996,7 +996,7 @@ public class EnemyScalingHandler {
         }
 
         if (Config.FIX_SPEED_BONUS_TO_ZERO.get()) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "敌人 {} 速度加成已固定为0（防止跑得太快）",
                     mob.getName().getString()
@@ -1031,7 +1031,7 @@ public class EnemyScalingHandler {
         if (ModCompatManager.isEpicFightLoaded()) {
             double epicFightRandomFactor = getRandomFactor();
             ModCompatManager.getEpicFightCompat().applyMobBuffs(mob, multiplier * epicFightRandomFactor);
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "敌人 {} 已应用 Epic Fight 属性加成，基础倍率={}, 随机因子={}",
                     mob.getName().getString(),
@@ -1047,7 +1047,7 @@ public class EnemyScalingHandler {
         if (ModCompatManager.isIronsSpellsLoaded()) {
             double ironsSpellsRandomFactor = getRandomFactor();
             ModCompatManager.getIronsSpellsCompat().applyMobBuffs(mob, multiplier * ironsSpellsRandomFactor);
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "敌人 {} 已应用 Iron's Spells 属性加成，基础倍率={}, 随机因子={}",
                     mob.getName().getString(),
@@ -1071,7 +1071,7 @@ public class EnemyScalingHandler {
      * @param factors 随机分布因子
      */
     private void logScalingResult(Mob mob, long nanoStart, ScalingFactors factors) {
-        if (!Config.ENABLE_DEBUG_LOG.get()) {
+        if (!com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             return;
         }
         long elapsedUs = (System.nanoTime() - nanoStart) / 1000;
@@ -1136,17 +1136,28 @@ public class EnemyScalingHandler {
      *
      * NBT 标签存在时直接读取（保证幂等，重复缩放不叠加）；
      * 标签丢失时（灵魂石、魂符等工具重置 NBT）使用实体类型默认属性值
-     * 作为"真·原始值"并写入标签，防止已缩放的高属性值被当作原始值
+     * 作为“真·原始值”并写入标签，防止已缩放的高属性值被当作原始值
      * 再次缩放导致指数级爆炸。
+     *
+     * 多难度模组加固（BUG-20261129）：第三方模组实体在 EntityJoinLevel 之后
+     * 才初始化属性时，DefaultAttributes 查询失败的回退值（当前 baseValue）
+     * 可能是未初始化的非法低值（如 1.0）。此类值一旦写入标签会被后续缩放
+     * 幂等地锁定为“原始值”，导致 Boss 只有 1-2 心 / 伤害 0.x。
+     * 因此仅当候选原始值有限且 > 0 时才写入标签；非法值不入库，
+     * 调用方检测到非法值后应跳过本次缩放，待属性初始化后下次重试。
      *
      * @param data 实体持久化数据
      * @param tagKey 原始值存储的NBT标签键
      * @param defaultBase 实体类型的默认属性值（标签缺失时使用）
-     * @return 原始属性基础值
+     * @return 原始属性基础值（非法时不入库，原样返回供调用方判定）
      */
     static double getOrStoreOriginalBase(CompoundTag data, String tagKey, double defaultBase) {
         if (data.contains(tagKey)) {
             return data.getDouble(tagKey);
+        }
+        if (Double.isNaN(defaultBase) || Double.isInfinite(defaultBase) || defaultBase <= 0) {
+            // 非法候选原始值不入库，避免把未初始化属性锁定为“原始值”
+            return defaultBase;
         }
         data.putDouble(tagKey, defaultBase);
         return defaultBase;
@@ -1168,7 +1179,7 @@ public class EnemyScalingHandler {
         String attributeKey = attribute.getRegisteredName();
         String mobTypeDesc = mob.getType().getDescriptionId();
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "[DefaultAttributes] 开始查询: 实体={}, 类型={}, 属性={}, 回退值={}",
                 mob.getName().getString(), mobTypeDesc, attributeKey,
@@ -1184,7 +1195,7 @@ public class EnemyScalingHandler {
             var supplier = DefaultAttributes.getSupplier(entityType);
             if (supplier != null) {
                 double result = supplier.getBaseValue(attribute);
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "[DefaultAttributes] 查询成功: 实体={}, 属性={}, 原始值={}",
                         mob.getName().getString(), attributeKey,
@@ -1193,7 +1204,7 @@ public class EnemyScalingHandler {
                 }
                 return result;
             } else {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "[DefaultAttributes] 未找到 Supplier: 实体={}, 类型={}, 使用回退值={}",
                         mob.getName().getString(), mobTypeDesc,
@@ -1206,7 +1217,7 @@ public class EnemyScalingHandler {
                 "获取实体 {} (类型: {}) 的默认属性 {} 失败: {}",
                 mob.getName().getString(), mobTypeDesc, attributeKey, e.getMessage()
             );
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn("异常堆栈:", e);
             }
         }
@@ -1283,7 +1294,7 @@ public class EnemyScalingHandler {
     private void sanitizeInvulnerableFlag(Mob mob) {
         if (mob.isInvulnerable()) {
             mob.setInvulnerable(false);
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn(
                     "缩放后修复怪物 {} 的 Invulnerable 标志",
                     mob.getName().getString()
@@ -1316,7 +1327,7 @@ public class EnemyScalingHandler {
         double health = healthAttr.getBaseValue();
         if (Double.isNaN(health) || Double.isInfinite(health) || health < 1.0) {
             healthAttr.setBaseValue(20.0); // 直接设为默认20点血量
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn(
                     "修复怪物 {} 的无效 MaxHealth: {}",
                     mob.getName().getString(), health
@@ -1338,7 +1349,7 @@ public class EnemyScalingHandler {
         double dmg = damageAttr.getBaseValue();
         if (Double.isNaN(dmg) || Double.isInfinite(dmg)) {
             damageAttr.setBaseValue(1.0); // 默认1点伤害
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn(
                     "修复怪物 {} 的无效 AttackDamage: {}",
                     mob.getName().getString(), dmg
@@ -1360,7 +1371,7 @@ public class EnemyScalingHandler {
         double armor = armorAttr.getBaseValue();
         if (Double.isNaN(armor) || Double.isInfinite(armor) || armor < 0) {
             armorAttr.setBaseValue(0.0); // 默认0护甲
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn(
                     "修复怪物 {} 的无效 Armor: {}",
                     mob.getName().getString(), armor
@@ -1431,6 +1442,21 @@ public class EnemyScalingHandler {
             data, originalTag,
             getDefaultAttributeBase(mob, attribute, attrInstance.getBaseValue())
         );
+
+        // 多难度模组加固（BUG-20261129）：非法候选原始值（NaN/Inf/负数）不入库，
+        // 跳过本次属性缩放，待属性初始化后下次加入世界重试
+        if (Double.isNaN(originalValue) || Double.isInfinite(originalValue) || originalValue < 0) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
+                AdaptiveNemesisMod.LOGGER.warn(
+                    "实体 {} 属性 {} 的原始值非法: {}，跳过属性缩放待重试",
+                    mob.getName().getString(),
+                    attribute.getRegisteredName(),
+                    String.format("%.2f", originalValue)
+                );
+            }
+            return;
+        }
+
         double effectiveMultiplier = multiplier * randomFactor;
 
         if (maxMultiplier != null) {
@@ -1479,9 +1505,11 @@ public class EnemyScalingHandler {
      */
     private void applyHealthBonus(Mob mob, double multiplier, double randomFactor) {
         // 当 L2Hostility 加载且兼容模式启用时，其 TANK 特质使用 ADD_MULTIPLIED_TOTAL 修改 MAX_HEALTH，
-        // 与我们修改基础值会形成乘法叠加导致血量爆炸，因此跳过我们的血量缩放
+        // 与我们修改基础值会形成乘法叠加导致血量爆炸，因此跳过我们的血量缩放。
+        // 跳过缩放不跳过血量同步：其他难度模组可能已经/将要提升最大血量，
+        // 仍需登记生成期血量补满复核，确保生成时是满血（L2Hostility 兼容加固）
         if (L2HostilityCompat.shouldSkipHealthAndSpeedScaling()) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AttributeInstance healthAttr = mob.getAttribute(Attributes.MAX_HEALTH);
                 double currentHealth = healthAttr != null ? healthAttr.getBaseValue() : -1;
                 AdaptiveNemesisMod.LOGGER.debug(
@@ -1489,6 +1517,7 @@ public class EnemyScalingHandler {
                     mob.getName().getString(), currentHealth
                 );
             }
+            SpawnHealthFixer.getInstance().schedule(mob);
             return;
         }
 
@@ -1500,6 +1529,20 @@ public class EnemyScalingHandler {
         CompoundTag data = mob.getPersistentData();
         double originalBase = resolveOriginalHealthBase(mob, data, healthAttr);
 
+        // 多难度模组加固（BUG-20261129）：原始血量非法（属性未初始化被误记为
+        // 1.0 以下、NaN 等）时跳过本次血量缩放且不写 SCALED 标记，
+        // 待实体属性初始化完成后下次加入世界重新缩放，
+        // 避免“袭击 Boss 1-2 心”类问题被幂等机制锁定
+        if (!isValidOriginalHealth(originalBase)) {
+            AdaptiveNemesisMod.LOGGER.warn(
+                "实体 {} (类型: {}) 的原始血量非法: {}，跳过血量缩放待属性初始化后重试",
+                mob.getName().getString(),
+                mob.getType().getDescriptionId(),
+                String.format("%.2f", originalBase)
+            );
+            return;
+        }
+
         double effectiveMultiplier = Math.min(multiplier * randomFactor, Config.MAX_HEALTH_MULTIPLIER.get());
         double newMax = originalBase * effectiveMultiplier;
         if (newMax < originalBase) {
@@ -1510,10 +1553,12 @@ public class EnemyScalingHandler {
         // 立即尝试设置满血
         mob.setHealth(mob.getMaxHealth());
 
-        // 延迟到下一个 tick 再填满血量（关键！）
-        scheduleDelayedHealthFix(mob, data);
+        // 登记生成期血量补满复核（关键！）
+        // 其他难度模组（Apotheosis/Champions 等）可能在本模组之后继续提高最大血量，
+        // 单次延迟修复无法覆盖，改由 SpawnHealthFixer 带快照与顺延的复核机制兜底
+        SpawnHealthFixer.getInstance().schedule(mob);
 
-        if (Config.ENABLE_DEBUG_LOG.get() && randomFactor != 1.0) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING) && randomFactor != 1.0) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "敌人 {} 血量加成: 基础倍率={}, 随机因子={}, 最终倍率={}",
                 mob.getName().getString(),
@@ -1522,6 +1567,16 @@ public class EnemyScalingHandler {
                 String.format("%.2f", effectiveMultiplier)
             );
         }
+    }
+
+    /**
+     * 原始血量有效性判定 - 纯计算版本，可测试
+     *
+     * @param originalBase 待判定的原始血量候选值
+     * @return 有限且 >= 1.0 视为有效
+     */
+    static boolean isValidOriginalHealth(double originalBase) {
+        return !Double.isNaN(originalBase) && !Double.isInfinite(originalBase) && originalBase >= 1.0;
     }
 
     /**
@@ -1543,7 +1598,7 @@ public class EnemyScalingHandler {
             getDefaultAttributeBase(mob, Attributes.MAX_HEALTH, healthAttr.getBaseValue())
         );
 
-        if (tagMissing && Config.ENABLE_DEBUG_LOG.get()) {
+        if (tagMissing && com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "防血量爆炸: {} 的 NBT 标记丢失，使用实体类型默认血量 {} (当前基础血量={})",
                 mob.getName().getString(),
@@ -1553,30 +1608,6 @@ public class EnemyScalingHandler {
         }
 
         return originalBase;
-    }
-
-    /**
-     * 延迟到下一个 tick 填满血量
-     *
-     * 解决 setBaseValue 后属性未立即传播，setHealth 被 clamp 在旧最大值的问题。
-     *
-     * @param mob 目标生物
-     * @param data 实体持久化数据
-     */
-    private void scheduleDelayedHealthFix(Mob mob, CompoundTag data) {
-        if (mob.level().isClientSide() || !(mob.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        if (data.getBoolean(HEALTH_FIX_SCHEDULED_TAG)) {
-            return;
-        }
-        data.putBoolean(HEALTH_FIX_SCHEDULED_TAG, true);
-        serverLevel.getServer().execute(() -> {
-            data.putBoolean(HEALTH_FIX_SCHEDULED_TAG, false);
-            if (!mob.isRemoved() && mob.isAlive()) {
-                mob.setHealth(mob.getMaxHealth());
-            }
-        });
     }
 
     /**
@@ -1652,7 +1683,7 @@ public class EnemyScalingHandler {
         // L2Hostility 加载且兼容模式启用时，其 SPEEDY 特质使用 ADD_MULTIPLIED_TOTAL 修改 MOVEMENT_SPEED，
         // 与我们修改基础值会形成乘法叠加，跳过我们的速度缩放
         if (L2HostilityCompat.shouldSkipHealthAndSpeedScaling()) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AttributeInstance speedAttr = mob.getAttribute(Attributes.MOVEMENT_SPEED);
                 double currentSpeed = speedAttr != null ? speedAttr.getBaseValue() : -1;
                 AdaptiveNemesisMod.LOGGER.debug(
@@ -1765,6 +1796,10 @@ public class EnemyScalingHandler {
         if (healthAttr != null && healthBonus > 0) {
             double newHealth = healthAttr.getBaseValue() * (1.0 + healthBonus);
             healthAttr.setBaseValue(newHealth);
+            // 同步当前血量到含 modifier 的实际最大值，
+            // 并登记生成期血量补满复核，防止宿敌加成后非满血
+            mob.setHealth((float) healthAttr.getValue());
+            SpawnHealthFixer.getInstance().schedule(mob);
         }
     }
 

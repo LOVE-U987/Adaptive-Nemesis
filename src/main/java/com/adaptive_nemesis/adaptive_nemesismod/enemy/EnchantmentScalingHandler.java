@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
 
 import net.minecraft.core.Holder;
@@ -131,7 +132,7 @@ public class EnchantmentScalingHandler {
 
         cachesBuilt = true;
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             logCachesBuilt();
         }
     }
@@ -612,7 +613,7 @@ public class EnchantmentScalingHandler {
                 double weaponDamage = getWeaponDamage(testStack);
                 if (weaponDamage <= damageCap && !isEquipmentBlacklisted(item)) {
                     modItems.add(item);
-                } else if (Config.ENABLE_DEBUG_LOG.get()) {
+                } else if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "过滤超模/黑名单武器: {} (伤害={}, 上限={})",
                         BuiltInRegistries.ITEM.getKey(item),
@@ -712,7 +713,7 @@ public class EnchantmentScalingHandler {
                         EquipmentSlot parsed = parseSlot(token);
                         if (parsed != null) {
                             disabledSlots.add(parsed);
-                        } else if (Config.ENABLE_DEBUG_LOG.get()) {
+                        } else if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                             AdaptiveNemesisMod.LOGGER.warn(
                                 "未知的禁用装备部位: '{}'，有效值: mainhand, offhand, head, chest, legs, feet, hand, armor",
                                 part.trim()
@@ -723,7 +724,7 @@ public class EnchantmentScalingHandler {
             }
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get() && !disabledSlots.isEmpty()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING) && !disabledSlots.isEmpty()) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "禁用的装备部位已加载: {} (原始配置='{}')",
                 disabledSlots, raw
@@ -782,7 +783,7 @@ public class EnchantmentScalingHandler {
 
         for (Pattern pattern : equipmentBlacklistPatterns) {
             if (pattern.matcher(itemId).matches()) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "黑名单过滤装备: {}",
                         itemId
@@ -824,7 +825,7 @@ public class EnchantmentScalingHandler {
             }
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get() && !equipmentBlacklistPatterns.isEmpty()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING) && !equipmentBlacklistPatterns.isEmpty()) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "装备黑名单已加载: {} 条规则, 原始配置='{}'",
                 equipmentBlacklistPatterns.size(), raw
@@ -902,7 +903,7 @@ public class EnchantmentScalingHandler {
         try {
             // 验证 holder 是否有效
             if (!enchantHolder.isBound()) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug("核心附魔 holder 未关联, 跳过：{}", enchantKey.location());
                 }
                 return;
@@ -910,7 +911,7 @@ public class EnchantmentScalingHandler {
 
             // 适用物品校验：附魔必须支持当前物品（如效率不适用剑、深海探索者不适用头盔）
             if (!enchantHolder.value().canEnchant(stack)) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug("核心附魔 {} 不适用于当前物品, 跳过", enchantKey.location());
                 }
                 return;
@@ -918,7 +919,7 @@ public class EnchantmentScalingHandler {
 
             // 互斥校验：与装备已有附魔不兼容（如保护系互斥）则跳过
             if (!isCompatibleWithExisting(stack, enchantHolder)) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug("核心附魔 {} 与已有附魔互斥, 跳过", enchantKey.location());
                 }
                 return;
@@ -927,7 +928,7 @@ public class EnchantmentScalingHandler {
             stack.enchant(enchantHolder, level);
         } catch (Exception e) {
             // 附魔冲突或不兼容时静默跳过
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "核心附魔应用失败：{} (level={}), 原因：{}",
                     enchantKey.location(), level, e.getMessage()
@@ -993,7 +994,7 @@ public class EnchantmentScalingHandler {
             try {
                 // 验证 holder 是否有效
                 if (!holder.isBound()) {
-                    if (Config.ENABLE_DEBUG_LOG.get()) {
+                    if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                         AdaptiveNemesisMod.LOGGER.debug("模组附魔 holder 未关联，跳过：{}", holder.key().location());
                     }
                     continue;
@@ -1001,7 +1002,7 @@ public class EnchantmentScalingHandler {
                 
                 stack.enchant(holder, level);
             } catch (Exception e) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "模组附魔应用失败: {} (level={}), 原因: {}",
                         holder.key().location(), level, e.getMessage()
@@ -1040,7 +1041,7 @@ public class EnchantmentScalingHandler {
         for (Holder.Reference<Enchantment> holder : modEnchantmentCache) {
             // 检查 holder 是否保持绑定，防止序列化解绑后导致网络编码失败
             if (!holder.isBound()) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug("跳过失去绑定的附魔 Holder");
                 }
                 continue;
@@ -1055,7 +1056,7 @@ public class EnchantmentScalingHandler {
                 candidates.add(holder);
             } catch (Exception e) {
                 // 跳过有问题的附魔
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.debug(
                         "模组附魔候选检查失败：{}, 原因：{}",
                         holder.key().location(), e.getMessage()
@@ -1164,7 +1165,7 @@ public class EnchantmentScalingHandler {
         String path = enchantId.getPath().toLowerCase();
 
         if (isDangerousEnchantmentKey(path)) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn(
                     "跳过危险附魔: {} (来源模组: {})",
                     enchantId, enchantId.getNamespace()
@@ -1177,7 +1178,7 @@ public class EnchantmentScalingHandler {
         try {
             String descKey = holder.value().description().getString().toLowerCase();
             if (isDangerousEnchantmentKey(descKey)) {
-                if (Config.ENABLE_DEBUG_LOG.get()) {
+                if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                     AdaptiveNemesisMod.LOGGER.warn(
                         "通过描述跳过危险附魔: {} (desc={})",
                         enchantId, descKey
@@ -1254,7 +1255,7 @@ public class EnchantmentScalingHandler {
     private void sanitizeInvulnerableFlag(Mob mob) {
         if (mob.isInvulnerable()) {
             mob.setInvulnerable(false);
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn(
                     "修复怪物 {} 的 Invulnerable 标志（由装备生成导致）",
                     mob.getName().getString()
@@ -1278,7 +1279,7 @@ public class EnchantmentScalingHandler {
             healthAttr.setBaseValue(20.0);
         } else if (health < 1.0) {
             healthAttr.setBaseValue(Math.max(20.0, health));
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
                 AdaptiveNemesisMod.LOGGER.warn(
                     "修复怪物 {} 的无效 MaxHealth: {}",
                     mob.getName().getString(), health
@@ -1362,7 +1363,7 @@ public class EnchantmentScalingHandler {
             }
         }
         // 保底：木剑（1+4=5点伤害，不会超过任何合理上限），除非木剑也被拉黑
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING)) {
             AdaptiveNemesisMod.LOGGER.warn(
                 "所有品质等级的武器均超过伤害上限，使用木剑保底 (cap={})",
                 String.format("%.1f", damageCap)

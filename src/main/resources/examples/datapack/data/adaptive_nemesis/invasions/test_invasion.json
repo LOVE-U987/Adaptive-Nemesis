@@ -1,0 +1,33 @@
+{
+  "name": "adaptive_nemesis.invasion.test.name",
+  "max_waves": 2,
+  "spawn_distance": 40,
+  "rewards": {
+    "loot_tables": [
+      "adaptive_nemesis:nemesis_example_loot"
+    ],
+    "experience": 100,
+    "effects": [
+      {"id": "minecraft:regeneration", "duration": 20, "amplifier": 0}
+    ]
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "difficulty_multiplier": 1.0,
+      "enemies": [
+        {"entity_type": "minecraft:zombie", "count": 2, "weight": 1},
+        {"entity_type": "minecraft:skeleton", "count": 2, "weight": 1}
+      ]
+    },
+    {
+      "wave": 2,
+      "difficulty_multiplier": 1.5,
+      "enemies": [
+        {"entity_type": "minecraft:zombie", "count": 3, "weight": 1},
+        {"entity_type": "minecraft:skeleton", "count": 3, "weight": 1},
+        {"entity_type": "minecraft:creeper", "count": 1, "weight": 1}
+      ]
+    }
+  ]
+}

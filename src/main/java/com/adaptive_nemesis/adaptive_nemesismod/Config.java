@@ -47,6 +47,7 @@ public class Config {
     // 以下字段直接代理自对应的功能子类，未来新代码建议直接使用 Config.Xxx.XXX.get()
 
     public static final ModConfigSpec.DoubleValue DIFFICULTY_BASE_MULTIPLIER = GENERAL.DIFFICULTY_BASE_MULTIPLIER;
+    public static final ModConfigSpec.BooleanValue ENABLE_SPAWN_HEALTH_FIX = GENERAL.ENABLE_SPAWN_HEALTH_FIX;
     public static final ModConfigSpec.BooleanValue ENABLE_TRUE_DAMAGE = TRUE_DAMAGE.ENABLE_TRUE_DAMAGE;
     public static final ModConfigSpec.IntValue LOW_ARMOR_THRESHOLD = TRUE_DAMAGE.LOW_ARMOR_THRESHOLD;
     public static final ModConfigSpec.DoubleValue LOW_ARMOR_TRUE_DAMAGE_PERCENT = TRUE_DAMAGE.LOW_ARMOR_TRUE_DAMAGE_PERCENT;
@@ -61,6 +62,7 @@ public class Config {
     public static final ModConfigSpec.DoubleValue BOSS_DAMAGE_MULTIPLIER = BOSS.BOSS_DAMAGE_MULTIPLIER;
     public static final ModConfigSpec.ConfigValue<String> BOSS_DAMAGE_CAP_EXCLUSIONS = BOSS.BOSS_DAMAGE_CAP_EXCLUSIONS;
     public static final ModConfigSpec.ConfigValue<String> BOSS_IDENTIFICATION_KEYWORDS = BOSS.BOSS_IDENTIFICATION_KEYWORDS;
+    public static final ModConfigSpec.ConfigValue<String> BOSS_NAME_IDENTIFICATION_EXCLUSIONS = BOSS.BOSS_NAME_IDENTIFICATION_EXCLUSIONS;
     public static final ModConfigSpec.DoubleValue BOSS_HEALTH_THRESHOLD = BOSS.BOSS_HEALTH_THRESHOLD;
     public static final ModConfigSpec.DoubleValue FLOAT_MIN = ADAPTIVE_FLOAT.FLOAT_MIN;
     public static final ModConfigSpec.DoubleValue FLOAT_MAX = ADAPTIVE_FLOAT.FLOAT_MAX;
@@ -134,6 +136,12 @@ public class Config {
     public static final ModConfigSpec.BooleanValue DEBUG_LOG_TO_FILE = DEBUG.DEBUG_LOG_TO_FILE;
     public static final ModConfigSpec.ConfigValue<String> DEBUG_LOG_FILE_PATH = DEBUG.DEBUG_LOG_FILE_PATH;
     public static final ModConfigSpec.ConfigValue<String> LOG_OUTPUT_LEVEL = DEBUG.LOG_OUTPUT_LEVEL;
+    public static final ModConfigSpec.BooleanValue LOG_CATEGORY_SCALING = DEBUG.LOG_CATEGORY_SCALING;
+    public static final ModConfigSpec.BooleanValue LOG_CATEGORY_HEALTH_FIXER = DEBUG.LOG_CATEGORY_HEALTH_FIXER;
+    public static final ModConfigSpec.BooleanValue LOG_CATEGORY_BOSS = DEBUG.LOG_CATEGORY_BOSS;
+    public static final ModConfigSpec.BooleanValue LOG_CATEGORY_INVASION = DEBUG.LOG_CATEGORY_INVASION;
+    public static final ModConfigSpec.BooleanValue LOG_CATEGORY_COMPAT = DEBUG.LOG_CATEGORY_COMPAT;
+    public static final ModConfigSpec.IntValue DEBUG_LOG_MAX_PER_SECOND = DEBUG.DEBUG_LOG_MAX_PER_SECOND;
     public static final ModConfigSpec.BooleanValue ENABLE_WATCHDOG = WATCHDOG.ENABLE_WATCHDOG;
     public static final ModConfigSpec.IntValue WATCHDOG_CHECK_INTERVAL = WATCHDOG.WATCHDOG_CHECK_INTERVAL;
     public static final ModConfigSpec.IntValue WATCHDOG_WARN_THRESHOLD = WATCHDOG.WATCHDOG_WARN_THRESHOLD;

@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
 
 import net.minecraft.resources.ResourceLocation;
@@ -139,7 +140,7 @@ public class EntityFilterHelper {
             }
         }
 
-        if (Config.ENABLE_DEBUG_LOG.get() && !blacklistPatterns.isEmpty()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.SCALING) && !blacklistPatterns.isEmpty()) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "实体黑名单已加载: {} 条规则, 原始配置='{}'",
                 blacklistPatterns.size(), raw

@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -97,6 +99,63 @@ class ScalingClampTest {
             double result = EnemyScalingHandler.getOrStoreOriginalBase(data, TEST_TAG, defaultBase);
 
             assertEquals(defaultBase, result, 0.0000001, "回退结果应与传入默认值一致");
+        }
+
+        @ParameterizedTest(name = "非法默认值 {0} → 返回原值且不入库")
+        @CsvSource({
+            "0.0",    // 未初始化的 0 值
+            "-5.0",   // 负值
+            "-0.001", // 微小负值
+        })
+        @DisplayName("非法候选原始值（<=0）不入库，避免锁定为原始值（BUG-20261129 加固）")
+        void testInvalidDefaultBaseNotStored(double invalidBase) {
+            CompoundTag data = new CompoundTag();
+
+            double result = EnemyScalingHandler.getOrStoreOriginalBase(data, TEST_TAG, invalidBase);
+
+            assertEquals(invalidBase, result, 0.0000001, "返回值应原样透传供调用方判定");
+            assertFalse(data.contains(TEST_TAG), "非法值不应写入 NBT 标签");
+        }
+
+        @Test
+        @DisplayName("NaN/Infinity 候选原始值不入库（BUG-20261129 加固）")
+        void testNaNOtherInvalidBaseNotStored() {
+            CompoundTag data1 = new CompoundTag();
+            double nanResult = EnemyScalingHandler.getOrStoreOriginalBase(data1, TEST_TAG, Double.NaN);
+            assertTrue(Double.isNaN(nanResult));
+            assertFalse(data1.contains(TEST_TAG));
+
+            CompoundTag data2 = new CompoundTag();
+            double infResult = EnemyScalingHandler.getOrStoreOriginalBase(data2, TEST_TAG, Double.POSITIVE_INFINITY);
+            assertTrue(Double.isInfinite(infResult));
+            assertFalse(data2.contains(TEST_TAG));
+        }
+    }
+
+    @Nested
+    @DisplayName("isValidOriginalHealth() - 原始血量有效性（BUG-20261129 加固）")
+    class ValidOriginalHealthTests {
+
+        @ParameterizedTest(name = "{0} 应判定为有效")
+        @ValueSource(doubles = {1.0, 2.0, 20.0, 600.0, Double.MAX_VALUE})
+        @DisplayName("有限且 >= 1.0 的值有效")
+        void testValidValues(double value) {
+            assertTrue(EnemyScalingHandler.isValidOriginalHealth(value));
+        }
+
+        @ParameterizedTest(name = "{0} 应判定为无效")
+        @ValueSource(doubles = {0.0, 0.5, 0.999, -1.0})
+        @DisplayName("低于 1.0 的值无效（未初始化属性典型特征）")
+        void testLowValuesInvalid(double value) {
+            assertFalse(EnemyScalingHandler.isValidOriginalHealth(value));
+        }
+
+        @Test
+        @DisplayName("NaN 与 Infinity 无效")
+        void testNaNOInfInvalid() {
+            assertFalse(EnemyScalingHandler.isValidOriginalHealth(Double.NaN));
+            assertFalse(EnemyScalingHandler.isValidOriginalHealth(Double.POSITIVE_INFINITY));
+            assertFalse(EnemyScalingHandler.isValidOriginalHealth(Double.NEGATIVE_INFINITY));
         }
     }
 

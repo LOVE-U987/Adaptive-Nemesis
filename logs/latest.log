@@ -1,8 +1,8 @@
-[0811月2026 03:23:29.969] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 失败: Not a JSON Object: "not-an-object"
-[0811月2026 03:23:30.048] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 的异常堆栈（调试开关未就绪，跳过检查）:
+[0412月2026 22:39:15.125] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 失败: Not a JSON Object: "not-an-object"
+[0412月2026 22:39:15.177] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 的异常堆栈（调试开关未就绪，跳过检查）:
 java.lang.IllegalStateException: Not a JSON Object: "not-an-object"
 	at com.google.gson.JsonElement.getAsJsonObject(JsonElement.java:101) ~[gson-2.10.1.jar:?]
-	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoader.parseEachSafely(InvasionDataLoader.java:128) ~[main/:?]
+	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoader.parseEachSafely(InvasionDataLoader.java:129) ~[main/:?]
 	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoaderToleranceTest$ParseEachSafelyTests.testBadEntryDoesNotAffectOthers(InvasionDataLoaderToleranceTest.java:179) ~[test/:?]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
@@ -96,11 +96,11 @@ java.lang.IllegalStateException: Not a JSON Object: "not-an-object"
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72) [gradle-worker-main-9.2.1.jar:9.2.1]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69) [gradle-worker.jar:?]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74) [gradle-worker.jar:?]
-[0811月2026 03:23:30.074] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 a:bad 失败: Not a JSON Object: "x"
-[0811月2026 03:23:30.074] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 a:bad 的异常堆栈（调试开关未就绪，跳过检查）:
+[0412月2026 22:39:15.206] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 a:bad 失败: Not a JSON Object: "x"
+[0412月2026 22:39:15.206] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 a:bad 的异常堆栈（调试开关未就绪，跳过检查）:
 java.lang.IllegalStateException: Not a JSON Object: "x"
 	at com.google.gson.JsonElement.getAsJsonObject(JsonElement.java:101) ~[gson-2.10.1.jar:?]
-	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoader.parseEachSafely(InvasionDataLoader.java:128) ~[main/:?]
+	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoader.parseEachSafely(InvasionDataLoader.java:129) ~[main/:?]
 	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoaderToleranceTest$ParseEachSafelyTests.testAllEntriesFailedReturnsEmpty(InvasionDataLoaderToleranceTest.java:195) ~[test/:?]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
@@ -194,10 +194,10 @@ java.lang.IllegalStateException: Not a JSON Object: "x"
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72) [gradle-worker-main-9.2.1.jar:9.2.1]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69) [gradle-worker.jar:?]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74) [gradle-worker.jar:?]
-[0811月2026 03:23:30.082] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 失败: Cannot invoke "com.google.gson.JsonElement.getAsJsonObject()" because the return value of "java.util.Map$Entry.getValue()" is null
-[0811月2026 03:23:30.083] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 的异常堆栈（调试开关未就绪，跳过检查）:
+[0412月2026 22:39:15.211] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 失败: Cannot invoke "com.google.gson.JsonElement.getAsJsonObject()" because the return value of "java.util.Map$Entry.getValue()" is null
+[0412月2026 22:39:15.211] [Test worker/ERROR] [com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod/]: 解析入侵配置 b:bad 的异常堆栈（调试开关未就绪，跳过检查）:
 java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonElement.getAsJsonObject()" because the return value of "java.util.Map$Entry.getValue()" is null
-	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoader.parseEachSafely(InvasionDataLoader.java:128) ~[main/:?]
+	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoader.parseEachSafely(InvasionDataLoader.java:129) ~[main/:?]
 	at com.adaptive_nemesis.adaptive_nemesismod.invasion.InvasionDataLoaderToleranceTest$ParseEachSafelyTests.testAllEntriesFailedReturnsEmpty(InvasionDataLoaderToleranceTest.java:195) ~[test/:?]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]

@@ -1,12 +1,14 @@
 package com.adaptive_nemesis.adaptive_nemesismod.boss;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -56,5 +58,40 @@ class NameBasedBossIdentifierTest {
     @DisplayName("Boss 类型推断")
     void testInferBossType(String entityKey, String expected) {
         assertEquals(expected, NameBasedBossIdentifier.inferBossType(entityKey, KEYWORDS));
+    }
+
+    /**
+     * 排除列表构造测试（多难度模组加固，BUG-20261129）
+     *
+     * 覆盖点：双参构造器接受用户配置排除列表且不破坏关键词读取；
+     * isExcluded 的实体匹配依赖 LivingEntity（Minecraft 运行时），
+     * 纯 JVM 不可测，由游戏内验证兜底。
+     */
+    @Nested
+    @DisplayName("配置排除列表构造（BUG-20261129 加固）")
+    class ConfigExclusionConstructorTests {
+
+        @Test
+        @DisplayName("双参构造器保留关键词集合")
+        void testConstructorKeepsKeywords() {
+            NameBasedBossIdentifier identifier = new NameBasedBossIdentifier(
+                Set.of("dragon", "boss"), Set.of("modid:robot_dragon"));
+            assertEquals(Set.of("dragon", "boss"), identifier.getKeywords());
+        }
+
+        @Test
+        @DisplayName("null 排除列表按空集合处理不抛异常")
+        void testNullExclusionsTolerated() {
+            NameBasedBossIdentifier identifier = new NameBasedBossIdentifier(Set.of("boss"), null);
+            assertEquals(Set.of("boss"), identifier.getKeywords());
+        }
+
+        @Test
+        @DisplayName("空排除列表等效于单参构造器")
+        void testEmptyExclusionsEquivalent() {
+            NameBasedBossIdentifier a = new NameBasedBossIdentifier(Set.of("boss"));
+            NameBasedBossIdentifier b = new NameBasedBossIdentifier(Set.of("boss"), Set.of());
+            assertEquals(a.getKeywords(), b.getKeywords());
+        }
     }
 }

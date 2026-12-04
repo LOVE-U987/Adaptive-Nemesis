@@ -1,6 +1,7 @@
 package com.adaptive_nemesis.adaptive_nemesismod.invasion;
 
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
@@ -151,7 +152,7 @@ public class InvasionDataLoader extends SimpleJsonResourceReloadListener {
      */
     private static void logParseStackTrace(Object id, Exception e) {
         try {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.INVASION)) {
                 AdaptiveNemesisMod.LOGGER.error("解析入侵配置 {} 的异常堆栈:", id, e);
             }
         } catch (RuntimeException configError) {

@@ -1,11 +1,12 @@
 package com.adaptive_nemesis.adaptive_nemesismod.boss;
 
 import com.adaptive_nemesis.adaptive_nemesismod.AdaptiveNemesisMod;
+import com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog;
 import com.adaptive_nemesis.adaptive_nemesismod.Config;
 import com.adaptive_nemesis.adaptive_nemesismod.enemy.EnemyScalingHandler;
+import com.adaptive_nemesis.adaptive_nemesismod.enemy.SpawnHealthFixer;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -126,7 +127,7 @@ public class BossDamageCapHandler {
 
         // 检查该Boss是否在排除列表中（配置中指定的实体不受限伤影响）
         if (isExcludedFromCap(target)) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.BOSS)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "Boss {} 在限伤排除列表中，跳过伤害限制",
                     target.getName().getString()
@@ -179,7 +180,7 @@ public class BossDamageCapHandler {
         if (cappedDamage < originalDamage) {
             event.setAmount(cappedDamage);
 
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.BOSS)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "Boss {} 伤害被限制: 原始={}, 限制后={}, 上限={}",
                     boss.getName().getString(),
@@ -310,7 +311,7 @@ public class BossDamageCapHandler {
         //   - 服务器重启后实体从磁盘加载
         // 没有此检查，血量会在每次重新加载时乘以 BOSS_HEALTH_MULTIPLIER，指数级爆炸
         if (data.getBoolean(BOSS_BUFF_APPLIED_TAG)) {
-            if (Config.ENABLE_DEBUG_LOG.get()) {
+            if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.BOSS)) {
                 AdaptiveNemesisMod.LOGGER.debug(
                     "Boss {} Buff已应用，跳过重复增幅（防HP爆炸）",
                     boss.getName().getString()
@@ -326,15 +327,31 @@ public class BossDamageCapHandler {
         double originalHealth = resolveOriginalHealth(boss);
         double originalDamage = resolveOriginalDamage(boss);
 
+        // 多难度模组加固（BUG-20261129）：原始血量非法说明实体属性尚未初始化
+        // （第三方模组 Boss 常在生成后延迟设置属性），此时跳过 Buff 且不写
+        // BOSS_BUFF_APPLIED 标记，待属性初始化完成后下次加入世界重试，
+        // 避免“Boss 1-2 心”类问题被一次性标记锁定
+        if (!isValidOriginalHealth(originalHealth)) {
+            AdaptiveNemesisMod.LOGGER.warn(
+                "Boss {} (类型: {}) 的原始血量非法: {}，跳过属性增幅待属性初始化后重试",
+                boss.getName().getString(),
+                boss.getType().getDescriptionId(),
+                String.format("%.2f", originalHealth)
+            );
+            return;
+        }
+
         applyHealthBuff(boss, originalHealth, existingScaleMultiplier);
         applyDamageBuff(boss, originalDamage, existingScaleMultiplier);
 
         // 标记为已应用，防止后续 EntityJoinLevelEvent 重复触发
         data.putBoolean(BOSS_BUFF_APPLIED_TAG, true);
 
-        scheduleHealthSync(boss);
+        // 登记生成期血量补满复核（替代旧的单一 getServer().execute() 延迟同步：
+        // 带未掉血快照保护与最大值持续增长顺延，覆盖多难度模组时序）
+        SpawnHealthFixer.getInstance().schedule(boss);
 
-        if (Config.ENABLE_DEBUG_LOG.get()) {
+        if (com.adaptive_nemesis.adaptive_nemesismod.util.DebugLog.enabled(DebugLog.Category.BOSS)) {
             AdaptiveNemesisMod.LOGGER.debug(
                 "Boss {} 已获得属性增幅: 原始血量={}, 原始伤害={}, " +
                 "自适应倍率={}, 最终倍率={}",
@@ -375,8 +392,22 @@ public class BossDamageCapHandler {
             double fallback = (healthAttr != null) ? healthAttr.getBaseValue() : 20.0;
             originalHealth = EnemyScalingHandler.getDefaultAttributeBase(boss, Attributes.MAX_HEALTH, fallback);
         }
-        data.putDouble(BOSS_ORIGINAL_HEALTH_TAG, originalHealth);
+        // 多难度模组加固（BUG-20261129）：非法候选原始值（NaN/Inf/低于 1.0）不入库，
+        // 由调用方跳过本次 Buff 并保留重试机会，避免把未初始化属性锁定为原始值
+        if (isValidOriginalHealth(originalHealth)) {
+            data.putDouble(BOSS_ORIGINAL_HEALTH_TAG, originalHealth);
+        }
         return originalHealth;
+    }
+
+    /**
+     * 原始血量有效性判定（多难度模组加固，BUG-20261129）
+     *
+     * @param originalHealth 待判定的候选原始血量
+     * @return 有限且 >= 1.0 视为有效
+     */
+    private static boolean isValidOriginalHealth(double originalHealth) {
+        return !Double.isNaN(originalHealth) && !Double.isInfinite(originalHealth) && originalHealth >= 1.0;
     }
 
     /**
@@ -398,7 +429,10 @@ public class BossDamageCapHandler {
             var damageAttr = boss.getAttribute(Attributes.ATTACK_DAMAGE);
             originalDamage = (damageAttr != null) ? damageAttr.getBaseValue() : 1.0;
         }
-        data.putDouble(BOSS_ORIGINAL_DAMAGE_TAG, originalDamage);
+        // 多难度模组加固（BUG-20261129）：非法候选原始值不入库，由调用方重试
+        if (!Double.isNaN(originalDamage) && !Double.isInfinite(originalDamage) && originalDamage >= 0) {
+            data.putDouble(BOSS_ORIGINAL_DAMAGE_TAG, originalDamage);
+        }
         return originalDamage;
     }
 
@@ -439,30 +473,6 @@ public class BossDamageCapHandler {
         if (damageAttr != null) {
             double newDamage = originalDamage * existingScaleMultiplier * damageMultiplier;
             damageAttr.setBaseValue(newDamage);
-        }
-    }
-
-    /**
-     * 延迟填血兜底
-     *
-     * EntityJoinLevelEvent 在 tick 内触发时，getServer().execute()
-     * 会投递到下一 tick 执行（ReentrantBlockableEventLoop 在 tick 重入期间
-     * scheduleExecutables 恒为 true）。此前兜底逻辑只存在于
-     * EnemyScalingHandler.applyHealthBonus，当其被跳过（附近无玩家/黑名单/缩放超时）
-     * 时血量比例失衡会固化到存档，这里独立兜底，下一 tick 将血量同步到实际最大值
-     *
-     * @param boss Boss实体
-     */
-    private void scheduleHealthSync(LivingEntity boss) {
-        if (boss.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getServer().execute(() -> {
-                if (boss.isAlive()) {
-                    var attr = boss.getAttribute(Attributes.MAX_HEALTH);
-                    if (attr != null) {
-                        boss.setHealth((float) attr.getValue());
-                    }
-                }
-            });
         }
     }
 }
